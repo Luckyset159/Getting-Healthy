@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrimeFit - Personal Fitness & Nutrition Companion</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f2f8f5',
+                            100: '#e1efe7',
+                            500: '#2d6a4f',
+                            600: '#1b4332',
+                            700: '#081c15',
+                            accent: '#d8f3dc',
+                            gold: '#b78720'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased h-full text-slate-800 flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-brand-600 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white text-brand-600 p-2 rounded-xl shadow-inner">
+                    <i class="fa-solid fa-heart-pulse text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight">Prime<span class="text-brand-accent">Fit</span></h1>
+                    <p class="text-xs text-brand-100 font-medium">Strength & Vitality Plan</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="hidden md:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-brand-500 text-brand-accent">
+                    <i class="fa-solid fa-user-check mr-1"></i> Age 60 • No Joint Pain
+                </span>
+                <button onclick="resetDailyData()" class="text-xs bg-brand-500 hover:bg-brand-600 transition px-3 py-1.5 rounded-lg border border-brand-500 flex items-center space-x-1">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Reset Day</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main App Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col lg:flex-row gap-6">
+        
+        <!-- Sidebar Profile and Quick Stats -->
+        <aside class="w-full lg:w-80 flex-shrink-0 flex flex-col gap-6">
+            <!-- Profile Card -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                <div class="flex items-center space-x-4 mb-4">
+                    <div class="w-12 h-12 bg-gradient-to-tr from-brand-500 to-brand-600 rounded-full flex items-center justify-center text-white text-xl font-bold">
+                        60
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Your Plan</h2>
+                        <p class="text-xs text-slate-500">Recomposition Profile</p>
+                    </div>
+                </div>
+                
+                <div class="space-y-3 pt-3 border-t border-slate-100">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">Current Weight</span>
+                        <span class="font-semibold text-slate-900" id="profile-weight">98 kg</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">Height</span>
+                        <span class="font-semibold text-slate-900">180 cm</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">Diet Preference</span>
+                        <span class="font-semibold text-brand-600 flex items-center">
+                            <i class="fa-solid fa-leaf mr-1 text-xs"></i> Veg (No Eggs)
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Today's Goals Progress Widget -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                <h3 class="text-base font-bold text-slate-900 mb-4"><i class="fa-solid fa-bullseye text-brand-500 mr-2"></i>Today's Targets</h3>
+                
+                <div class="space-y-5">
+                    <!-- Calories Progress Bar -->
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-500">Calories Budget</span>
+                            <span class="text-slate-900"><span id="tracked-calories">0</span> / 1800 kcal</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div id="calories-bar" class="bg-brand-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Protein Progress Bar -->
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-500">Protein Target</span>
+                            <span class="text-slate-900"><span id="tracked-protein">0</span> / 130g</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div id="protein-bar" class="bg-emerald-400 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Hydration Progress Bar -->
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-500">Water Intake</span>
+                            <span class="text-slate-900"><span id="tracked-water">0.0</span> / 3.0 L</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div id="water-bar" class="bg-blue-400 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="flex gap-2 mt-2">
+                            <button onclick="addWater(0.25)" class="flex-1 py-1 px-2 text-xs bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg font-medium transition flex items-center justify-center space-x-1">
+                                <i class="fa-solid fa-glass-water"></i> <span>+250ml</span>
+                            </button>
+                            <button onclick="addWater(0.5)" class="flex-1 py-1 px-2 text-xs bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg font-medium transition flex items-center justify-center space-x-1">
+                                <i class="fa-solid fa-bottle-water"></i> <span>+500ml</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Golf Focus Quick Tip -->
+            <div class="bg-gradient-to-br from-brand-50 to-brand-100 rounded-2xl p-5 border border-brand-100 shadow-sm">
+                <h4 class="text-sm font-bold text-brand-600 flex items-center mb-2">
+                    <i class="fa-solid fa-golf-ball-tee mr-2 text-brand-500"></i> Golf & Longevity
+                </h4>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    A solid core and sound hamstring dynamic flexibility prevent golfing back pain. Keep your workouts consistent to swing smoother, longer, and walk the 18-holes effortless!
+                </p>
+            </div>
+        </aside>
+
+        <!-- Center/Main Dynamic Dashboard Area -->
+        <section class="flex-1 flex flex-col gap-6">
+            
+            <!-- Tab Navigation Headers -->
+            <div class="bg-white p-1 rounded-xl shadow-sm border border-slate-100 flex gap-1">
+                <button onclick="switchTab('diet')" id="tab-btn-diet" class="tab-btn flex-1 py-2.5 px-4 rounded-lg font-semibold text-sm transition-all flex items-center justify-center space-x-2 bg-brand-500 text-white shadow-sm">
+                    <i class="fa-solid fa-carrot"></i>
+                    <span>Nutrition & Diet</span>
+                </button>
+                <button onclick="switchTab('workout')" id="tab-btn-workout" class="tab-btn flex-1 py-2.5 px-4 rounded-lg font-semibold text-sm transition-all text-slate-500 hover:text-slate-900 flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-dumbbell"></i>
+                    <span>Weekly Workouts</span>
+                </button>
+                <button onclick="switchTab('progress')" id="tab-btn-progress" class="tab-btn flex-1 py-2.5 px-4 rounded-lg font-semibold text-sm transition-all text-slate-500 hover:text-slate-900 flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Progress Hub</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: Diet and Meal Planner -->
+            <div id="tab-content-diet" class="space-y-6">
+                <!-- Calorie & Micro breakdown banner -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-100 flex items-center space-x-3">
+                        <div class="p-3 bg-emerald-100 text-emerald-700 rounded-lg"><i class="fa-solid fa-egg text-lg"></i></div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Protein Requirement</p>
+                            <p class="text-lg font-bold text-slate-900">130g <span class="text-xs text-emerald-600 font-normal">Daily</span></p>
+                        </div>
+                    </div>
+                    <div class="bg-rose-50 rounded-xl p-4 border border-rose-100 flex items-center space-x-3">
+                        <div class="p-3 bg-rose-100 text-rose-700 rounded-lg"><i class="fa-solid fa-fire text-lg"></i></div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Target Deficit</p>
+                            <p class="text-lg font-bold text-slate-900">1,800 kcal</p>
+                        </div>
+                    </div>
+                    <div class="bg-amber-50 rounded-xl p-4 border border-amber-100 flex items-center space-x-3">
+                        <div class="p-3 bg-amber-100 text-amber-700 rounded-lg"><i class="fa-solid fa-wheat-awn text-lg"></i></div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Diet Exclusion</p>
+                            <p class="text-sm font-bold text-slate-900">No Meat/Fish/Eggs</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meal List Section -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Daily Vegetarian Menu (No Eggs)</h3>
+                            <p class="text-xs text-slate-500 mt-1">Checkoff meals you have consumed to dynamically track daily progress</p>
+                        </div>
+                        <span class="text-xs bg-slate-100 text-slate-600 font-semibold py-1 px-2.5 rounded-full">High-Protein Focus</span>
+                    </div>
+
+                    <div class="divide-y divide-slate-100">
+                        <!-- Meal 1: Breakfast -->
+                        <div class="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/50 transition duration-150">
+                            <div class="flex items-start space-x-4">
+                                <input type="checkbox" id="meal-breakfast" onchange="toggleMeal('breakfast', 400, 35)" class="mt-1 h-5 w-5 text-brand-600 focus:ring-brand-500 border-slate-300 rounded cursor-pointer">
+                                <div>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-700 mb-1">Breakfast</span>
+                                    <h4 class="text-base font-bold text-slate-900">High-Protein Greek Yogurt Parfait</h4>
+                                    <p class="text-xs text-slate-500 mt-1">1.5 cups of low-fat Greek Yogurt (or rich skyr) topped with berries, 1 tbsp chia/flaxseeds, and stevia sweetener.</p>
+                                    <p class="text-xs text-slate-400 mt-1 font-semibold flex items-center gap-2">
+                                        <span><i class="fa-solid fa-bowl-food mr-1"></i> Alternative: Savory firm Tofu Scramble with spinach & whole-grain toast</span>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 self-end md:self-center">
+                                <span class="bg-brand-50 text-brand-600 font-bold text-xs py-1 px-3 rounded-full">400 kcal</span>
+                                <span class="bg-emerald-50 text-emerald-600 font-bold text-xs py-1 px-3 rounded-full">35g Protein</span>
+                            </div>
+                        </div>
+
+                        <!-- Meal 2: Lunch -->
+                        <div class="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/50 transition duration-150">
+                            <div class="flex items-start space-x-4">
+                                <input type="checkbox" id="meal-lunch" onchange="toggleMeal('lunch', 500, 35)" class="mt-1 h-5 w-5 text-brand-600 focus:ring-brand-500 border-slate-300 rounded cursor-pointer">
+                                <div>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-50 text-blue-700 mb-1">Lunch</span>
+                                    <h4 class="text-base font-bold text-slate-900">Tofu & Lentil Quinoa Medley</h4>
+                                    <p class="text-xs text-slate-500 mt-1">150g grilled/air-fried firm tofu, 1 cup cooked low-sodium lentils or chickpeas, mixed greens, with lemon-herb dressing.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 self-end md:self-center">
+                                <span class="bg-brand-50 text-brand-600 font-bold text-xs py-1 px-3 rounded-full">500 kcal</span>
+                                <span class="bg-emerald-50 text-emerald-600 font-bold text-xs py-1 px-3 rounded-full">35g Protein</span>
+                            </div>
+                        </div>
+
+                        <!-- Meal 3: Mid-Day Snack -->
+                        <div class="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/50 transition duration-150">
+                            <div class="flex items-start space-x-4">
+                                <input type="checkbox" id="meal-snack" onchange="toggleMeal('snack', 250, 30)" class="mt-1 h-5 w-5 text-brand-600 focus:ring-brand-500 border-slate-300 rounded cursor-pointer">
+                                <div>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-purple-50 text-purple-700 mb-1">Snack</span>
+                                    <h4 class="text-base font-bold text-slate-900">Whey Protein Shake & Almonds</h4>
+                                    <p class="text-xs text-slate-500 mt-1">1 scoop of Premium Whey Protein Isolate blended with water or unsweetened almond milk. Pair with 10 almonds.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 self-end md:self-center">
+                                <span class="bg-brand-50 text-brand-600 font-bold text-xs py-1 px-3 rounded-full">250 kcal</span>
+                                <span class="bg-emerald-50 text-emerald-600 font-bold text-xs py-1 px-3 rounded-full">30g Protein</span>
+                            </div>
+                        </div>
+
+                        <!-- Meal 4: Dinner -->
+                        <div class="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/50 transition duration-150">
+                            <div class="flex items-start space-x-4">
+                                <input type="checkbox" id="meal-dinner" onchange="toggleMeal('dinner', 550, 35)" class="mt-1 h-5 w-5 text-brand-600 focus:ring-brand-500 border-slate-300 rounded cursor-pointer">
+                                <div>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-rose-50 text-rose-700 mb-1">Dinner</span>
+                                    <h4 class="text-base font-bold text-slate-900">High-Protein Paneer and Broccoli Curry</h4>
+                                    <p class="text-xs text-slate-500 mt-1">150g low-fat paneer cubes cooked in tomato-onion gravy, a big side of steamed broccoli & asparagus, 1/2 cup cooked quinoa or brown rice.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 self-end md:self-center">
+                                <span class="bg-brand-50 text-brand-600 font-bold text-xs py-1 px-3 rounded-full">550 kcal</span>
+                                <span class="bg-emerald-50 text-emerald-600 font-bold text-xs py-1 px-3 rounded-full">35g Protein</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Meal Quick Adder Form -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                    <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center">
+                        <i class="fa-solid fa-circle-plus text-brand-500 mr-2"></i> Log Extra Snacks or Custom Food
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Food Name</label>
+                            <input type="text" id="custom-food-name" placeholder="e.g. Soy milk" class="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Calories (kcal)</label>
+                            <input type="number" id="custom-food-cals" placeholder="e.g. 150" class="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Protein (g)</label>
+                            <div class="flex space-x-2">
+                                <input type="number" id="custom-food-protein" placeholder="e.g. 8" class="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500">
+                                <button onclick="addCustomFood()" class="px-4 py-2 bg-brand-500 text-white font-bold rounded-lg hover:bg-brand-600 transition flex items-center justify-center">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Workout Schedules and Details -->
+            <div id="tab-content-workout" class="hidden space-y-6">
+                <!-- Days Selector Menu -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
+                    <button onclick="selectWorkoutDay('mon')" id="day-btn-mon" class="workout-day-btn py-2 px-3 text-center rounded-xl font-bold text-xs transition border bg-brand-500 text-white border-brand-500">
+                        MON <span class="block text-[10px] font-normal text-brand-100">Day 1 Focus</span>
+                    </button>
+                    <button onclick="selectWorkoutDay('tue')" id="day-btn-tue" class="workout-day-btn py-2 px-3 text-center rounded-xl font-bold text-xs transition border bg-white text-slate-600 hover:bg-slate-50 border-slate-200">
+                        TUE <span class="block text-[10px] font-normal text-slate-400">Rest</span>
+                    </button>
+                    <button onclick="selectWorkoutDay('wed')" id="day-btn-wed" class="workout-day-btn py-2 px-3 text-center rounded-xl font-bold text-xs transition border bg-white text-slate-600 hover:bg-slate-50 border-slate-200">
+                        WED <span class="block text-[10px] font-normal text-slate-400">Day 2 Focus</span>
+                    </button>
+                    <button onclick="selectWorkoutDay('thu')" id="day-btn-thu" class="workout-day-btn py-2 px-3 text-center rounded-xl font-bold text-xs transition border bg-white text-slate-600 hover:bg-slate-50 border-slate-200">
+                        THU <span class="block text-[10px] font-normal text-slate-400">Rest</span>
+                    </button>
+                    <button onclick="selectWorkoutDay('fri')" id="day-btn-fri" class="workout-day-btn py-2 px-3 text-center rounded-xl font-bold text-xs transition border bg-white text-slate-600 hover:bg-slate-50 border-slate-200">
+                        FRI <span class="block text-[10px] font-normal text-slate-400">Day 3 Focus</span>
+                    </button>
+                    <button onclick="selectWorkoutDay('sat')" id="day-btn-sat" class="workout-day-btn py-2 px-3 text-center rounded-xl font-bold text-xs transition border bg-white text-slate-600 hover:bg-slate-50 border-slate-200">
+                        SAT <span class="block text-[10px] font-normal text-slate-400">Golf Day</span>
+                    </button>
+                    <button onclick="selectWorkoutDay('sun')" id="day-btn-sun" class="workout-day-btn py-2 px-3 text-center rounded-xl font-bold text-xs transition border bg-white text-slate-600 hover:bg-slate-50 border-slate-200">
+                        SUN <span class="block text-[10px] font-normal text-slate-400">Rest</span>
+                    </button>
+                </div>
+
+                <!-- Active Day Exercise Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="p-6 bg-gradient-to-r from-slate-50 to-slate-100/50 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900" id="workout-day-title">Monday: Upper Body & Core</h3>
+                            <p class="text-xs text-slate-500 mt-1" id="workout-day-subtitle">Focusing on pushing strength, posturing, and rotational back stabilizers</p>
+                        </div>
+                        <!-- Rest Audio Timer -->
+                        <div class="flex items-center space-x-3 bg-white py-1.5 px-3 rounded-lg border border-slate-200 shadow-sm">
+                            <span class="text-xs font-bold text-slate-500 flex items-center">
+                                <i class="fa-solid fa-stopwatch mr-1.5 text-brand-500 animate-pulse"></i> Rest Timer:
+                            </span>
+                            <span id="timer-display" class="font-mono text-sm font-bold text-slate-900">01:30</span>
+                            <button id="timer-btn" onclick="toggleTimer()" class="bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs py-1 px-3 rounded-md transition flex items-center space-x-1">
+                                <i class="fa-solid fa-play"></i> <span>Start</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Warm-up Info banner -->
+                    <div class="p-4 mx-6 mt-6 bg-amber-50/70 border border-amber-200/50 rounded-xl flex items-start space-x-3">
+                        <span class="text-amber-500 text-lg mt-0.5"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                        <div>
+                            <h4 class="text-xs font-bold text-amber-900 uppercase tracking-wider">Before You Begin (5-10 Min Warm-up)</h4>
+                            <p class="text-xs text-amber-800 leading-relaxed mt-0.5">Always perform dynamic movements: Arm circles, spinal twists (mimic light golf rotation), and bodyweight glute bridges on a mat to awaken core stabilizers.</p>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Exercises list container -->
+                    <div class="p-6 divide-y divide-slate-100" id="exercises-list">
+                        <!-- Dynamic exercises will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Progress Hub -->
+            <div id="tab-content-progress" class="hidden space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Weight logger card -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                        <h3 class="text-base font-bold text-slate-900 mb-2 flex items-center">
+                            <i class="fa-solid fa-weight-scale text-brand-500 mr-2"></i> Log Current Weight
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-4">Weigh yourself consistently once a week first thing in the morning.</p>
+                        <div class="flex gap-3">
+                            <input type="number" id="new-weight-val" value="98.0" step="0.1" class="px-4 py-2 border border-slate-200 rounded-lg text-sm font-semibold focus:outline-none focus:border-brand-500 w-32">
+                            <button onclick="logNewWeight()" class="px-4 py-2 bg-brand-500 text-white font-bold rounded-lg hover:bg-brand-600 transition flex items-center space-x-2">
+                                <i class="fa-solid fa-plus"></i> <span>Log Weight</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Goal Visualizer Widget -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900 mb-1 flex items-center">
+                                <i class="fa-solid fa-circle-check text-emerald-500 mr-2"></i> Recomposition Roadmap
+                            </h3>
+                            <p class="text-xs text-slate-500">Your optimal physiological zones</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 mt-4">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Target Weight Zone</span>
+                                <span class="block text-sm font-bold text-slate-800 mt-1">82 - 88 kg</span>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Weekly Calorie Deficit</span>
+                                <span class="block text-sm font-bold text-slate-800 mt-1">3,500 kcal (~0.5kg/wk)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weight History Chart & Logs -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                    <h3 class="text-base font-bold text-slate-900 mb-4">Weight Journey Timeline</h3>
+                    <div class="overflow-x-auto">
+                        <div class="min-w-[600px] h-48 flex items-end justify-between border-b border-l border-slate-200 pb-2 pl-2 gap-2" id="chart-bars-container">
+                            <!-- Visual HTML/CSS Chart bars will insert here dynamically -->
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">History Table</h4>
+                        <div class="max-h-48 overflow-y-auto custom-scrollbar border border-slate-100 rounded-lg">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-400 font-bold text-xs uppercase border-b border-slate-100">
+                                        <th class="p-3">Date Entered</th>
+                                        <th class="p-3">Weight (kg)</th>
+                                        <th class="p-3">Difference</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="weight-history-tbody">
+                                    <!-- Dynamic elements -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notification Modal (Used to replace alert) -->
+            <div id="notification-toast" class="fixed bottom-6 right-6 bg-slate-900 text-white rounded-xl shadow-2xl px-5 py-3 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-center space-x-3 z-50">
+                <span id="toast-icon" class="text-emerald-400"><i class="fa-solid fa-circle-check"></i></span>
+                <span id="toast-message" class="text-xs font-semibold">Goal Logged Successfully!</span>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- App Scripts -->
+    <script>
+        // Core state dictionary
+        let state = {
+            currentTab: 'diet',
+            currentWorkoutDay: 'mon',
+            dailyHydration: 0.0,
+            trackedCalories: 0,
+            trackedProtein: 0,
+            loggedMeals: {
+                breakfast: false,
+                lunch: false,
+                snack: false,
+                dinner: false
+            },
+            customFoods: [],
+            completedExercises: {}, // Stores true/false for individual days, exercises and sets
+            weightLogs: [
+                { date: 'Initial Plan Creation', weight: 98.0 }
+            ],
+            restTimer: {
+                totalSeconds: 90,
+                remainingSeconds: 90,
+                interval: null,
+                isRunning: false
+            }
+        };
+
+        // Static Exercise Dictionary optimized for 60-year-old with zero pain, golf integration
+        const weeklyWorkouts = {
+            mon: {
+                title: "Monday: Upper Body Strength & Posture",
+                subtitle: "Establish balanced posture, supporting your shoulder dynamic range for golfing swing",
+                exercises: [
+                    { id: "mon-1", name: "Dumbbell Bench/Floor Press", reps: "3 sets x 10-12 reps", desc: "Keep elbows at 45 degrees. Safe, dynamic shoulder stabilizer." },
+                    { id: "mon-2", name: "Supported Dumbbell Row", reps: "3 sets x 10-12 reps", desc: "Support chest on bench/table or keep back straight. Strengthens golf pull muscles." },
+                    { id: "mon-3", name: "Seated Dumbbell Shoulder Press", reps: "3 sets x 12 reps", desc: "Perform seated for back support. Maintain vertical spine." },
+                    { id: "mon-4", name: "Standing Suitcase Carry", reps: "3 sets x 30 paces/side", desc: "Hold single heavy dumbbell in one hand, walk perfectly straight. Perfect balance & core builder." }
+                ]
+            },
+            tue: {
+                title: "Tuesday: Rest & Low-intensity Cardio",
+                subtitle: "Promote muscular recovery and active tissue hydration",
+                exercises: [
+                    { id: "tue-1", name: "Light Walking or Gardening", reps: "20-30 minutes", desc: "Keep joints moving naturally at a relaxed conversational pace." },
+                    { id: "tue-2", name: "Core & Spinal Mobility Stretch", reps: "10-15 minutes", desc: "Cat-cow stretches, gentle torso twists, and dynamic hamstring stretches on a soft mat." }
+                ]
+            },
+            wed: {
+                title: "Wednesday: Lower Body & Golf Rotational Stability",
+                subtitle: "Powerhouse leg strength and direct rotational golf swing enhancements",
+                exercises: [
+                    { id: "wed-1", name: "Dumbbell Goblet Squat", reps: "3 sets x 10 reps", desc: "Hold DB vertically at chest. Squat safely down to a bench if needed." },
+                    { id: "wed-2", name: "Dumbbell Romanian Deadlifts", reps: "3 sets x 12 reps", desc: "Hinge at your hips keeping back strictly flat. Targets hamstrings and protects lower back." },
+                    { id: "wed-3", name: "Lat Pulldown Machine", reps: "3 sets x 12 reps", desc: "Enhances golf posture back-levering. Pull smooth & controlled." },
+                    { id: "wed-4", name: "Pallof Press (Cable/Band)", reps: "3 sets x 12 reps/side", desc: "Squeeze core to resist rotation. Outstanding protection for the golf swing." }
+                ]
+            },
+            thu: {
+                title: "Thursday: Rest & active stretch recovery",
+                subtitle: "Prepare your stabilizer muscles for your upcoming Friday session & Saturday Golf",
+                exercises: [
+                    { id: "thu-1", name: "Dynamic Walk & Full Body Mobility", reps: "20 minutes", desc: "Incorporate lateral walks and dynamic joint mobilization." }
+                ]
+            },
+            fri: {
+                title: "Friday: Functional Balance & Arm Integrity",
+                subtitle: "Build strong legs for reliable terrain control & upper extremity strength",
+                exercises: [
+                    { id: "fri-1", name: "Dumbbell Step-Ups", reps: "3 sets x 8 reps/leg", desc: "Step onto a low secure box. Exceptional for unilateral leg balance & stability." },
+                    { id: "fri-2", name: "Standing Chest Flyes (Band or DB)", reps: "3 sets x 12 reps", desc: "Focus on control and complete muscle activation." },
+                    { id: "fri-3", name: "DB Bicep Curl & Tricep Pushdown", reps: "3 sets x 12 reps", desc: "Keep elbows fixed to torso. Promotes elbow & wrist safety." },
+                    { id: "fri-4", name: "Standard Plank Hold", reps: "3 sets x 30-45 seconds", desc: "Form a straight line from ears to heels. Keeps spine locked & sturdy." }
+                ]
+            },
+            sat: {
+                title: "Saturday: Golf Day Focus & Energy Planning",
+                subtitle: "Optimize your day on the green with nutrition and stability prep",
+                exercises: [
+                    { id: "sat-1", name: "Pre-Golf Fueling Routine", reps: "1-2 Hours Pre-Tee", desc: "Eat a clean carbohydrate & protein lunch/breakfast (e.g. Tofu scrambled with whole toast)." },
+                    { id: "sat-2", name: "Walking the Course", reps: "18 Holes", desc: "Enjoy the game! Excellent low-intensity aerobic workout." },
+                    { id: "sat-3", name: "Post-Golf Muscle Stretching", reps: "10-15 Minutes", desc: "Target glutes, back, and calves post-match." }
+                ]
+            },
+            sun: {
+                title: "Sunday: Full Active Rest Day",
+                subtitle: "Restore glycogen storage and repair active muscular fibers",
+                exercises: [
+                    { id: "sun-1", name: "Relaxed Mindful Yoga or Rest", reps: "All Day", desc: "Prioritize deep quality sleep, consistent hydration, and balanced vegetarian meals." }
+                ]
+            }
+        };
+
+        // Web Audio Synthesizer to trigger a non-disruptive audio notification on rest timer completions
+        let audioCtx = null;
+        function playChime() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.15); // E5
+                osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.3); // G5
+                gain.gain.setValueAtTime(0, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.8);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.8);
+            } catch (e) {
+                console.log("Audio contexts initialized after first user interaction.");
+            }
+        }
+
+        // Boot-Up & Storage System
+        window.onload = function() {
+            // Load saved state if present
+            const storedState = localStorage.getItem('primefit_state_2026');
+            if (storedState) {
+                try {
+                    state = JSON.parse(storedState);
+                    // Ensure core objects are robust
+                    if (!state.completedExercises) state.completedExercises = {};
+                    if (!state.weightLogs || state.weightLogs.length === 0) {
+                        state.weightLogs = [{ date: 'Initial Plan Creation', weight: 98.0 }];
+                    }
+                } catch(e) {
+                    console.error("Local storage loading issue: Resetting to safe baseline state");
+                }
+            }
+
+            // Sync elements with state
+            updateCalorieWidget();
+            updateTabUI();
+            updateWeightLogsUI();
+            
+            // Sync HTML checkboxes
+            Object.keys(state.loggedMeals).forEach(mealKey => {
+                const el = document.getElementById(`meal-${mealKey}`);
+                if (el) el.checked = state.loggedMeals[mealKey];
+            });
+
+            // Populate exercises for active day
+            selectWorkoutDay(state.currentWorkoutDay);
+        };
+
+        function saveToStorage() {
+            localStorage.setItem('primefit_state_2026', JSON.stringify(state));
+        }
+
+        // Tab Handler
+        function switchTab(tabId) {
+            state.currentTab = tabId;
+            saveToStorage();
+            updateTabUI();
+        }
+
+        function updateTabUI() {
+            // Hide all tabs
+            document.getElementById('tab-content-diet').classList.add('hidden');
+            document.getElementById('tab-content-workout').classList.add('hidden');
+            document.getElementById('tab-content-progress').classList.add('hidden');
+
+            // Show active
+            document.getElementById(`tab-content-${state.currentTab}`).classList.remove('hidden');
+
+            // Reset buttons
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.className = "tab-btn flex-1 py-2.5 px-4 rounded-lg font-semibold text-sm transition-all text-slate-500 hover:text-slate-900 flex items-center justify-center space-x-2";
+            });
+
+            // Set active button state
+            const activeBtn = document.getElementById(`tab-btn-${state.currentTab}`);
+            if (activeBtn) {
+                activeBtn.className = "tab-btn flex-1 py-2.5 px-4 rounded-lg font-semibold text-sm transition-all flex items-center justify-center space-x-2 bg-brand-500 text-white shadow-sm";
+            }
+        }
+
+        // Meal toggles and tracking
+        function toggleMeal(mealId, calories, protein) {
+            const el = document.getElementById(`meal-${mealId}`);
+            state.loggedMeals[mealId] = el.checked;
+
+            if (el.checked) {
+                state.trackedCalories += calories;
+                state.trackedProtein += protein;
+                showNotification(`Logged ${mealId.charAt(0).toUpperCase() + mealId.slice(1)}: +${calories} kcal, +${protein}g Protein!`);
+            } else {
+                state.trackedCalories -= calories;
+                state.trackedProtein -= protein;
+            }
+
+            saveToStorage();
+            updateCalorieWidget();
+        }
+
+        function addCustomFood() {
+            const nameEl = document.getElementById('custom-food-name');
+            const calEl = document.getElementById('custom-food-cals');
+            const protEl = document.getElementById('custom-food-protein');
+
+            const name = nameEl.value.trim();
+            const cals = parseInt(calEl.value);
+            const protein = parseInt(protEl.value);
+
+            if (!name || isNaN(cals) || isNaN(protein)) {
+                showNotification("Please fill out all custom food fields with valid numbers.", false);
+                return;
+            }
+
+            state.trackedCalories += cals;
+            state.trackedProtein += protein;
+            
+            // Add to dynamic list if desired, or simply update stats
+            showNotification(`Added ${name}: +${cals} kcal, +${protein}g Protein!`);
+
+            // Reset forms
+            nameEl.value = "";
+            calEl.value = "";
+            protEl.value = "";
+
+            saveToStorage();
+            updateCalorieWidget();
+        }
+
+        function addWater(amount) {
+            state.dailyHydration = parseFloat((state.dailyHydration + amount).toFixed(2));
+            if (state.dailyHydration >= 3.0) {
+                showNotification("Excellent job! You met your 3.0 Liter Hydration Goal!", true);
+            } else {
+                showNotification(`Added ${amount * 1000}ml water.`);
+            }
+            saveToStorage();
+            updateCalorieWidget();
+        }
+
+        function updateCalorieWidget() {
+            // Update Text Displays
+            document.getElementById('tracked-calories').innerText = Math.max(0, state.trackedCalories);
+            document.getElementById('tracked-protein').innerText = Math.max(0, state.trackedProtein);
+            document.getElementById('tracked-water').innerText = Math.max(0.0, state.dailyHydration).toFixed(2);
+
+            // Compute percentages
+            const calPct = Math.min(100, (state.trackedCalories / 1800) * 100);
+            const protPct = Math.min(100, (state.trackedProtein / 130) * 100);
+            const waterPct = Math.min(100, (state.dailyHydration / 3.0) * 100);
+
+            // Set progress bar widths
+            document.getElementById('calories-bar').style.width = `${calPct}%`;
+            document.getElementById('protein-bar').style.width = `${protPct}%`;
+            document.getElementById('water-bar').style.width = `${waterPct}%`;
+        }
+
+        // Workout View Controller
+        function selectWorkoutDay(dayKey) {
+            state.currentWorkoutDay = dayKey;
+            saveToStorage();
+
+            // Highlight button
+            const buttons = document.querySelectorAll('.workout-day-btn');
+            buttons.forEach(btn => {
+                btn.className = "workout-day-btn py-2 px-3 text-center rounded-xl font-bold text-xs transition border bg-white text-slate-600 hover:bg-slate-50 border-slate-200";
+            });
+
+            const activeBtn = document.getElementById(`day-btn-${dayKey}`);
+            if (activeBtn) {
+                activeBtn.className = "workout-day-btn py-2 px-3 text-center rounded-xl font-bold text-xs transition border bg-brand-500 text-white border-brand-500 shadow-sm";
+            }
+
+            // Load contents
+            const dayData = weeklyWorkouts[dayKey];
+            document.getElementById('workout-day-title').innerText = dayData.title;
+            document.getElementById('workout-day-subtitle').innerText = dayData.subtitle;
+
+            // Render Exercises List
+            const listContainer = document.getElementById('exercises-list');
+            listContainer.innerHTML = "";
+
+            dayData.exercises.forEach((ex) => {
+                const isCompleted = state.completedExercises[ex.id] || false;
+                
+                const card = document.createElement('div');
+                card.className = `py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all duration-200 ${isCompleted ? 'opacity-60 bg-slate-50/40' : ''}`;
+                card.innerHTML = `
+                    <div class="flex items-start space-x-3">
+                        <input type="checkbox" id="ex-${ex.id}" onchange="toggleExercise('${ex.id}')" ${isCompleted ? 'checked' : ''} class="mt-1 h-5 w-5 text-brand-500 focus:ring-brand-500 border-slate-300 rounded cursor-pointer">
+                        <div>
+                            <h4 class="text-base font-bold text-slate-900 ${isCompleted ? 'line-through text-slate-500' : ''}">${ex.name}</h4>
+                            <p class="text-xs font-semibold text-brand-600 mt-0.5">${ex.reps}</p>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">${ex.desc}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2 self-end md:self-center">
+                        <span class="text-xs bg-slate-100 text-slate-600 font-bold px-2 py-1 rounded">No Pain Target</span>
+                    </div>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+
+        function toggleExercise(exId) {
+            const checkbox = document.getElementById(`ex-${exId}`);
+            state.completedExercises[exId] = checkbox.checked;
+            saveToStorage();
+            
+            // Re-render UI block for opacity
+            selectWorkoutDay(state.currentWorkoutDay);
+
+            if (checkbox.checked) {
+                showNotification("Exercise Completed! Ready for 90 Seconds Rest?");
+                triggerPreRestTimer();
+            }
+        }
+
+        // Timer System
+        function triggerPreRestTimer() {
+            // Automatically set up rest to 90 seconds
+            state.restTimer.remainingSeconds = 90;
+            state.restTimer.totalSeconds = 90;
+            updateTimerDisplay();
+        }
+
+        function toggleTimer() {
+            const timer = state.restTimer;
+            if (timer.isRunning) {
+                // Pause
+                clearInterval(timer.interval);
+                timer.isRunning = false;
+                document.getElementById('timer-btn').innerHTML = `<i class="fa-solid fa-play"></i> <span>Resume</span>`;
+            } else {
+                // Start
+                timer.isRunning = true;
+                document.getElementById('timer-btn').innerHTML = `<i class="fa-solid fa-pause"></i> <span>Pause</span>`;
+                timer.interval = setInterval(() => {
+                    timer.remainingSeconds--;
+                    updateTimerDisplay();
+
+                    if (timer.remainingSeconds <= 0) {
+                        clearInterval(timer.interval);
+                        timer.isRunning = false;
+                        timer.remainingSeconds = timer.totalSeconds; // Reset to 90s
+                        document.getElementById('timer-btn').innerHTML = `<i class="fa-solid fa-play"></i> <span>Start</span>`;
+                        updateTimerDisplay();
+                        playChime();
+                        showNotification("Rest interval complete! Start your next set.", true);
+                    }
+                }, 1000);
+            }
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(state.restTimer.remainingSeconds / 60);
+            const secs = state.restTimer.remainingSeconds % 60;
+            document.getElementById('timer-display').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // Weight Tracker Progress & Logging
+        function logNewWeight() {
+            const inputVal = parseFloat(document.getElementById('new-weight-val').value);
+            if (isNaN(inputVal) || inputVal <= 30 || inputVal > 250) {
+                showNotification("Please input a realistic weight value.", false);
+                return;
+            }
+
+            const today = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+            state.weightLogs.unshift({ date: today, weight: inputVal });
+            
+            // Sync with profile header
+            document.getElementById('profile-weight').innerText = `${inputVal} kg`;
+
+            saveToStorage();
+            updateWeightLogsUI();
+            showNotification(`Logged new weight: ${inputVal} kg!`);
+        }
+
+        function updateWeightLogsUI() {
+            const tbody = document.getElementById('weight-history-tbody');
+            tbody.innerHTML = "";
+
+            state.weightLogs.forEach((log, index) => {
+                let diffText = "-";
+                let diffClass = "text-slate-400";
+                
+                // Compare to older logs (next index in the array since we unshift newer records)
+                if (index < state.weightLogs.length - 1) {
+                    const diff = log.weight - state.weightLogs[index + 1].weight;
+                    if (diff < 0) {
+                        diffText = `${diff.toFixed(1)} kg`;
+                        diffClass = "text-emerald-600 font-semibold";
+                    } else if (diff > 0) {
+                        diffText = `+${diff.toFixed(1)} kg`;
+                        diffClass = "text-rose-600 font-semibold";
+                    } else {
+                        diffText = "Stable";
+                        diffClass = "text-slate-500";
+                    }
+                }
+
+                const row = document.createElement('tr');
+                row.className = "border-b border-slate-50 hover:bg-slate-50/50";
+                row.innerHTML = `
+                    <td class="p-3 font-semibold text-slate-700">${log.date}</td>
+                    <td class="p-3 font-bold text-slate-900">${log.weight} kg</td>
+                    <td class="p-3 text-xs ${diffClass}">${diffText}</td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // Re-render Dynamic Chart bars
+            renderWeightChart();
+        }
+
+        // Render an elegant HTML chart representation
+        function renderWeightChart() {
+            const chart = document.getElementById('chart-bars-container');
+            chart.innerHTML = "";
+
+            if (state.weightLogs.length === 0) return;
+
+            // Deep clone and reverse logs so they read chronologically (left to right)
+            const chronoLogs = [...state.weightLogs].reverse();
+
+            // Find min/max values for fluid scaling
+            const weights = chronoLogs.map(l => l.weight);
+            const maxW = Math.max(...weights, 100);
+            const minW = Math.min(...weights, 75) - 5; // offset slightly for visual depth
+
+            chronoLogs.forEach(log => {
+                // calculate height ratio
+                const pct = ((log.weight - minW) / (maxW - minW)) * 100;
+                const safePct = Math.max(15, Math.min(100, pct)); // avoid tiny invisible bars
+
+                const barWrapper = document.createElement('div');
+                barWrapper.className = "flex-1 flex flex-col items-center h-full justify-end group";
+                barWrapper.innerHTML = `
+                    <div class="text-[10px] font-bold text-slate-500 mb-1 opacity-0 group-hover:opacity-100 transition-opacity">${log.weight}kg</div>
+                    <div class="w-8 sm:w-12 bg-gradient-to-t from-brand-500 to-emerald-400 rounded-t-md group-hover:from-brand-600 group-hover:to-emerald-500 transition-all duration-300" style="height: ${safePct}%"></div>
+                    <div class="text-[9px] font-semibold text-slate-400 mt-2 whitespace-nowrap overflow-hidden text-ellipsis max-w-[50px]" title="${log.date}">${log.date}</div>
+                `;
+                chart.appendChild(barWrapper);
+            });
+        }
+
+        // Custom Toasts (Replacing standard alert dialogue boxes)
+        function showNotification(message, isSuccess = true) {
+            const toast = document.getElementById('notification-toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = message;
+            
+            if (isSuccess) {
+                toastIcon.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+            } else {
+                toastIcon.innerHTML = `<i class="fa-solid fa-circle-exclamation text-amber-400"></i>`;
+            }
+
+            // Animate In
+            toast.className = "fixed bottom-6 right-6 bg-slate-900 text-white rounded-xl shadow-2xl px-5 py-3 transform translate-y-0 opacity-100 transition-all duration-300 flex items-center space-x-3 z-50";
+
+            // Out
+            setTimeout(() => {
+                toast.className = "fixed bottom-6 right-6 bg-slate-900 text-white rounded-xl shadow-2xl px-5 py-3 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-center space-x-3 z-50";
+            }, 3000);
+        }
+
+        // Reset Day to start a fresh tracking iteration
+        function resetDailyData() {
+            state.trackedCalories = 0;
+            state.trackedProtein = 0;
+            state.dailyHydration = 0.0;
+            state.loggedMeals = {
+                breakfast: false,
+                lunch: false,
+                snack: false,
+                dinner: false
+            };
+            
+            // Uncheck meal items
+            Object.keys(state.loggedMeals).forEach(mealKey => {
+                const el = document.getElementById(`meal-${mealKey}`);
+                if (el) el.checked = false;
+            });
+
+            saveToStorage();
+            updateCalorieWidget();
+            showNotification("Tracker values reset for your new day!", true);
+        }
+    </script>
+</body>
+</html>
